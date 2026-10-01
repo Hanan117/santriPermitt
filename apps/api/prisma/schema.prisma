@@ -3,8 +3,9 @@
 
 generator client {
   provider      = "prisma-client-js"
-  // Runtime Railway butuh OpenSSL 1.1.x — unduh engine itu selain native.
-  binaryTargets = ["native", "debian-openssl-1.1.x"]
+  // Server butuh OpenSSL 1.1.x, build env pakai 3.0.x —
+  // unduh semua engine agar Query Engine selalu ketemu di mana pun.
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
