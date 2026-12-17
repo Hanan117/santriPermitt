@@ -2,12 +2,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import express from 'express';
 import { existsSync, mkdirSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
 import { AppModule } from './app.module.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = join(__filename, '..');
+import { resolveUploadDir } from './common/upload-dir.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -26,13 +22,8 @@ async function bootstrap() {
   );
 
   // Ensure upload dir exists and serve static
-  // UPLOAD_DIR bisa di-override via env (prod: mount volume ke path itu)
-  const uploadDir = join(process.cwd(), 'public', 'uploads');
-  const configuredDir = process.env.UPLOAD_DIR?.trim() || uploadDir;
+  const configuredDir = resolveUploadDir();
   if (!existsSync(configuredDir)) mkdirSync(configuredDir, { recursive: true });
-  // also ensure dist path works after build
-  const distPublic = join(__dirname, '..', 'public');
-  if (!existsSync(distPublic)) mkdirSync(distPublic, { recursive: true });
   app.use('/uploads', express.static(configuredDir));
 
   const port = process.env.PORT ?? 3001;

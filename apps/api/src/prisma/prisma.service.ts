@@ -12,6 +12,8 @@ export class PrismaService
   }
 
   async onModuleDestroy() {
+    // Di Vercel koneksi dikelola per invocation; jangan putus saat instance di-reuse.
+    if (process.env.VERCEL) return;
     await this.$disconnect();
   }
 }
