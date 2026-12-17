@@ -4,6 +4,11 @@
 FROM oven/bun:1.4 AS build
 WORKDIR /app
 
+# Prisma membutuhkan libssl agar bisa generate engine dengan benar.
+# Base image oven/bun berbasis Debian (bookworm) -> pakai apt-get.
+RUN apt-get update -y && apt-get install -y openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
 # Workspace manifests dulu agar layer install ter-cache
 COPY package.json bun.lock ./
 COPY apps/api/package.json ./apps/api/
@@ -27,6 +32,13 @@ RUN bun run build
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+
+# WAJIB: varian -slim tidak menyertakan OpenSSL.
+# Tanpa ini, Query Engine Prisma gagal start dengan error
+# "failed to detect libssl" / "libssl.so: cannot open shared object".
+# Diletakkan sebelum COPY agar tersedia saat migrate deploy & runtime.
+RUN apt-get update -y && apt-get install -y openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/package.json /app/bun.lock /app/
 COPY --from=build /app/node_modules /app/node_modules
