@@ -9,10 +9,20 @@ export async function apiFetch<T>(
   // Di browser pakai URL relatif (/api/...) lewat rewrite Next (next.config.ts),
   // agar tidak tergantung NEXT_PUBLIC_API_URL yang di-bake saat dev start + bebas CORS.
   // Di server (SSR) pakai env absolut.
+  const PROD_API_URL = "https://santri-permitt-lmrr.vercel.app";
+  const LOCAL_API_URL = "http://localhost:3001";
+  const configured = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL)?.trim();
+  const isLocal =
+    configured !== undefined &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
   const base =
     typeof window !== "undefined"
       ? ""
-      : (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001");
+      : configured && (process.env.NODE_ENV !== "production" || !isLocal)
+        ? configured
+        : process.env.NODE_ENV === "production"
+          ? PROD_API_URL
+          : LOCAL_API_URL;
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   let res: Response;
   try {

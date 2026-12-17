@@ -74,9 +74,11 @@ function LoginForm() {
         lower.includes("fetch") ||
         lower.includes("load failed") ||
         lower.includes("econnrefused") ||
-        lower.includes("connection refused")
+        lower.includes("connection refused") ||
+        lower.includes("dns_hostname_resolved_private") ||
+        lower.includes("page could not be found")
       ) {
-        setError("Tidak dapat terhubung ke server. Pastikan API jalan di http://localhost:3001 lalu coba lagi.");
+        setError("Tidak dapat terhubung ke server. Silakan coba lagi beberapa saat lagi.");
       } else if (lower.includes("unauthorized") || lower.includes("invalid") || lower.includes("credential")) {
         setError("Username/email atau password salah. Silakan coba lagi.");
         setFieldErrors({ password: "Kredensial tidak valid" });
